@@ -154,6 +154,24 @@ uv run python -m oncolens.mmai --split test --sample 0.01 --model-input | python
 
 Flags: `--split`, `--limit`, `--sample`, `--dates`, `--summary`, `--no-y`, `--model-input`, `--revision`, `-o`.
 
+## Stage questions (`oncolens.stage_samples`)
+
+`oncolens.stage_samples` collects, with regular expressions only, documents that give the full TNM code but do not
+state the overall stage. Each sample is one patient with one document, in the shape above, and `y` is
+`{"stage": "III", "substage": "IIIB", "tnm": "T4 N2 M0"}`:
+
+```python
+from oncolens import mmai, stage_samples
+
+for sample in stage_samples.iter_stage_samples(split="train", sample=0.1, limit=200):
+    x, answer = mmai.model_input(sample), sample["y"]["stage"]
+```
+
+A full pass gives 7,661 patients (6,277 train, 660 val, 724 test) and takes about five minutes.
+
+What counts as "states the stage", and which patients are left out, is in the docstring of
+[`oncolens/stage_samples.py`](oncolens/stage_samples.py).
+
 ## Caveats
 
 - **`y` comes from the generator, not from clinicians.** `diagnoses[].stage` is regex-parsed from the timeline

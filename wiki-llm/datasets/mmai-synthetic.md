@@ -5,7 +5,7 @@ title: "MatchMiner-AI (MMAI) synthetic oncology corpus — DFCI"
 maintainer: "Dana-Farber Cancer Institute (HF org ksg-dfci)"
 url: "https://huggingface.co/datasets/ksg-dfci/mmai-synthetic-1225"
 access: open
-loader: "oncolens.mmai"
+loader: "oncolens.mmai; stage questions: oncolens.stage_samples"
 license: "CC BY-NC 4.0 (1225 release); 0426/0526 releases are CC BY-NC-ND 4.0"
 n_patients: "63,865 synthetic patients, 846,577 notes"
 time_span: "synthetic per-note dates (range not measured)"
@@ -17,7 +17,7 @@ supports_targets: [progression, treatment-response, metastasis]
 resemblance_to_hadassah: medium
 credibility: B (official dataset card + direct inspection of every file used)
 primary_doc_read: "yes — HF dataset card; all used parquet schemas and a full pass over the notes"
-updated: 2026-11-14
+updated: 2026-12-27
 ---
 # MatchMiner-AI synthetic oncology corpus (DFCI)
 
@@ -80,6 +80,19 @@ Everything below is from the generator side. Nothing in it is a human annotation
 | `document_events[]` | `event_text` per note | The prompt each note was written from, e.g. "cancer present and progressing" or "partial response". Free text only: **no RECIST CR/PR/SD/PD codes** anywhere. |
 | `trial` | `space_specific_eligibility_checks` + `note_is_from_positive_prompt` | Gives the space text, `designed_eligible` (50.1%) and `llm_judged_eligible` (47.1%). The two agree for only 63.3% of patients. |
 | `patient_summary` (opt-in) | same file | An LLM summary with staging, biomarkers and treatment lines, with dates. |
+
+## Stage questions (`oncolens.stage_samples`)
+One patient, one document that gives the full TNM code and does not state the overall stage; `y` is the stage at diagnosis from the timeline. Collected with regular expressions, the text is not changed. The rules are in the module's docstring. Measured on a full pass (2026-12-27): **7,661 patients**.
+
+| Split | I | II | III | IV | All | Always answering the most common stage |
+|---|---|---|---|---|---|---|
+| train | 490 | 1,161 | 2,096 | 2,530 | 6,277 | 40% (IV) |
+| val | 44 | 98 | 259 | 259 | 660 | 39% (III or IV) |
+| test | 62 | 139 | 260 | 263 | 724 | 36% (IV) |
+
+- Documents: 3,983 clinical notes, 1,834 pathology, 1,652 imaging, 192 NGS; median 6,500 characters, at most 14,600.
+- Leaks: 20 samples were read after the last change to the rules and none states the stage. An earlier version let "Stage (AJCC 8th ed.): III" and "cIIIa" through; both are now tested.
+- The label is the generator's, not computed from the code, so some labels disagree with the staging rules (e.g. T1 N0 M0 labelled III). M1 with a stage other than IV is left out; other disagreements stay. How many there are was not measured, because the rule depends on the cancer type.
 
 ## Why it matters for OncoLens
 - It is the right input shape: many dated, typed documents per patient (oncologist notes, imaging, pathology, NGS), and the patient state has to be put together across them.

@@ -34,7 +34,7 @@ One patient = `{patient_id, documents: [{seq, type, date, text}], y}`; `y` is op
 
 | Path | Purpose |
 |---|---|
-| `oncolens/` | The loaders: stream a dataset from where it lives into the patient shape (`oncolens/mmai.py`) |
+| `oncolens/` | The loaders: stream a dataset from where it lives into the patient shape (`oncolens/mmai.py`), and collect task samples from them (`oncolens/stage_samples.py`) |
 | `tests/` | Offline tests (`uv run pytest`); live Hub checks are marked `network` (`uv run pytest -m network`) |
 | `README.md` | How to use the loaders |
 | `wiki-llm/` | Memory of the data layer: `datasets/` (one page per dataset: what it is, access route, measured shape, loader), `literature/`, `findings/`, `systems/` (Hadassah EMR), `purpose.md`, `gap_map.md` (what stands between the research and data a model can read), `index.md`, `log.md` |
